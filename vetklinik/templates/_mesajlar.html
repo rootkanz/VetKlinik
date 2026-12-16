@@ -1,0 +1,9 @@
+{% with mesajlar = get_flashed_messages(with_categories=true) %}
+  {% if mesajlar %}
+  <div class="mesajlar">
+    {% for tur, mesaj in mesajlar %}
+      <div class="mesaj mesaj-{{ tur }}">{{ mesaj }}<button type="button" class="kapat" aria-label="Kapat">×</button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}

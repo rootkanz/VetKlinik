@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block baslik %}Sahipler{% endblock %}
+{% block icerik %}
+<h1>Hayvan sahipleri</h1>
+<div class="izgara-2 genis-sol">
+  <div class="kart">
+    <input type="search" class="tablo-filtre" data-tablo="sahip-tablo" placeholder="Tabloda ara…">
+    <table class="tablo" id="sahip-tablo">
+      <thead><tr><th>Ad soyad</th><th>Telefon</th><th>E-posta</th><th class="sag">Hayvan</th><th>Uygulama hesabı</th></tr></thead>
+      <tbody>
+      {% for s in sahipler %}
+        <tr><td><a href="{{ url_for('hastalar', q=s.Telefon) }}">{{ s.Ad }} {{ s.Soyad }}</a></td><td>{{ s.Telefon }}</td><td>{{ s.Email or '-' }}</td>
+          <td class="sag">{{ s.HayvanSayisi }}</td>
+          <td>{% if s.KullaniciID %}
+              <form method="post" action="{{ url_for('kullanici_durum', kid=s.KullaniciID) }}" class="satir-ici">
+                <button class="btn btn-kucuk {{ 'btn-cizgi' if s.Aktif else 'btn-tehlike' }}">{{ 'Aktif' if s.Aktif else 'Pasif' }}</button></form>
+            {% else %}<span class="rozet">Yok (resepsiyon kaydı)</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="kart">
+    <h2>Resepsiyondan sahip kaydı</h2>
+    <form method="post" class="form">
+      <div class="satir"><label>Ad<input name="ad" required maxlength="50"></label><label>Soyad<input name="soyad" required maxlength="50"></label></div>
+      <label>Telefon<input name="telefon" required maxlength="15" pattern="0[0-9]{10}" placeholder="05xxxxxxxxx"></label>
+      <label>E-posta<input type="email" name="email" maxlength="100"></label>
+      <label>Adres<input name="adres" maxlength="200"></label>
+      <button class="btn btn-ana">Kaydet</button>
+    </form>
+    <p class="ipucu">Sahip daha sonra aynı telefonla uygulamaya üye olursa bu kayıt hesabına bağlanır.</p>
+  </div>
+</div>
+{% endblock %}

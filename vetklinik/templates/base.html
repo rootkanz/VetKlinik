@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}VetKlinik{% endblock %} · VetKlinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if not rol %}giris-sayfasi{% endif %}">
+{% if rol %}
+<div class="duzen">
+  <aside class="yan">
+    <a class="logo" href="{{ url_for('anasayfa') }}">
+      <span class="logo-ikon">🐾</span><span>VetKlinik</span>
+    </a>
+    <nav>
+      {% set yol = request.path %}
+      {% if rol == 'Sahip' %}
+        <a href="{{ url_for('sahip_panel') }}" class="{{ 'aktif' if yol == '/sahip' }}">Panelim</a>
+        <a href="{{ url_for('hayvan_ekle') }}" class="{{ 'aktif' if 'hayvan/ekle' in yol }}">Hayvan Ekle</a>
+        <a href="{{ url_for('randevu_al') }}" class="{{ 'aktif' if yol == '/sahip/randevu' }}">Randevu Al</a>
+        <a href="{{ url_for('sahip_randevular') }}" class="{{ 'aktif' if yol == '/sahip/randevular' }}">Randevularım</a>
+        <a href="{{ url_for('sahip_odemeler') }}" class="{{ 'aktif' if 'odemeler' in yol }}">Ödemelerim</a>
+        <a href="{{ url_for('sahip_profil') }}" class="{{ 'aktif' if 'profil' in yol }}">Profilim</a>
+      {% elif rol == 'Veteriner' %}
+        <a href="{{ url_for('veteriner_panel') }}" class="{{ 'aktif' if yol == '/veteriner' }}">Bugün</a>
+        <a href="{{ url_for('veteriner_randevular') }}" class="{{ 'aktif' if 'randevular' in yol or 'muayene' in yol }}">Randevular</a>
+        <a href="{{ url_for('asi_uygula') }}" class="{{ 'aktif' if '/asi' in yol }}">Aşı Uygula</a>
+        <a href="{{ url_for('hastalar') }}" class="{{ 'aktif' if 'hastalar' in yol or '/hayvan/' in yol }}">Hastalar</a>
+      {% elif rol == 'Admin' %}
+        <a href="{{ url_for('admin_panel') }}" class="{{ 'aktif' if yol == '/admin' }}">Raporlar</a>
+        <a href="{{ url_for('admin_randevular') }}" class="{{ 'aktif' if 'randevular' in yol }}">Randevular</a>
+        <a href="{{ url_for('admin_odemeler') }}" class="{{ 'aktif' if 'odemeler' in yol }}">Ödemeler</a>
+        <a href="{{ url_for('admin_sahipler') }}" class="{{ 'aktif' if 'sahipler' in yol }}">Sahipler</a>
+        <a href="{{ url_for('hastalar') }}" class="{{ 'aktif' if 'hastalar' in yol or '/hayvan/' in yol }}">Hayvanlar</a>
+        <a href="{{ url_for('admin_veterinerler') }}" class="{{ 'aktif' if 'veterinerler' in yol }}">Veterinerler</a>
+        <a href="{{ url_for('admin_ilaclar') }}" class="{{ 'aktif' if 'ilac' in yol }}">İlaç Stoğu</a>
+        <a href="{{ url_for('admin_tanimlar') }}" class="{{ 'aktif' if 'tanimlar' in yol }}">Tanımlar</a>
+      {% endif %}
+    </nav>
+    <div class="kullanici-kutu">
+      <div class="kullanici-ad">{{ ad_soyad }}</div>
+      <div class="kullanici-rol">{{ {'Sahip':'Hayvan sahibi','Veteriner':'Veteriner hekim','Admin':'Yönetici'}[rol] }}</div>
+      <div class="kullanici-link">
+        <a href="{{ url_for('sifre_degistir') }}">Şifre</a> · <a href="{{ url_for('cikis') }}">Çıkış</a>
+      </div>
+    </div>
+  </aside>
+  <main class="icerik">
+    {% include "_mesajlar.html" %}
+    {% block icerik %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  <main class="tek-sutun">
+    {% include "_mesajlar.html" %}
+    {% block giris_icerik %}{% endblock %}
+  </main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block js %}{% endblock %}
+</body>
+</html>

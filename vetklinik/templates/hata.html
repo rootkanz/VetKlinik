@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block baslik %}Hata {{ kod }}{% endblock %}
+{% block icerik %}
+<div class="kart hata-kart"><h1>{{ kod }}</h1><p>{{ mesaj }}</p>
+<a class="btn" href="{{ url_for('anasayfa') }}">Ana sayfaya dön</a></div>
+{% endblock %}
+{% block giris_icerik %}
+<div class="giris-kart"><h1>{{ kod }}</h1><p>{{ mesaj }}</p>
+<a class="btn" href="{{ url_for('giris') }}">Giriş sayfası</a></div>
+{% endblock %}

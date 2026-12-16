@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block baslik %}Üye ol{% endblock %}
+{% block giris_icerik %}
+<div class="giris-kart genis">
+  <div class="giris-ust">
+    <div class="logo-buyuk">🐾</div>
+    <h1>Üye ol</h1>
+    <p>Hayvanlarınızı ekleyin, randevu alın, aşı ve muayene geçmişini takip edin.</p>
+  </div>
+  <form method="post" class="form">
+    <div class="satir">
+      <label>Ad *<input name="ad" value="{{ form.get('ad','') }}" required maxlength="50"></label>
+      <label>Soyad *<input name="soyad" value="{{ form.get('soyad','') }}" required maxlength="50"></label>
+    </div>
+    <div class="satir">
+      <label>Telefon *<input name="telefon" value="{{ form.get('telefon','') }}" required maxlength="15" placeholder="05xxxxxxxxx" pattern="0[0-9]{10}"></label>
+      <label>E-posta *<input type="email" name="email" value="{{ form.get('email','') }}" required maxlength="100"></label>
+    </div>
+    <label>Adres<input name="adres" value="{{ form.get('adres','') }}" maxlength="200"></label>
+    <div class="satir">
+      <label>Şifre *<input type="password" name="sifre" required minlength="6"></label>
+      <label>Şifre (tekrar) *<input type="password" name="sifre2" required minlength="6"></label>
+    </div>
+    <p class="ipucu">Klinikte daha önce telefon numaranızla kayıt açıldıysa, hesabınız mevcut kayıtlarınıza otomatik bağlanır.</p>
+    <button class="btn btn-ana btn-genis">Hesap oluştur</button>
+  </form>
+  <p class="alt-not">Zaten üye misiniz? <a href="{{ url_for('giris') }}">Giriş yapın</a></p>
+</div>
+{% endblock %}

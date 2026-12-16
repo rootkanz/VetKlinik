@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import asi_rozet, durum_rozet, tur_ikon, bos %}
+{% block baslik %}Bugün{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <div><h1>{{ ad_soyad }}</h1><p class="alt">{{ bugun|tarih }}</p></div>
+  <div class="butonlar">
+    <a class="btn" href="{{ url_for('hastalar') }}">Hasta ara</a>
+    <a class="btn btn-ana" href="{{ url_for('asi_uygula') }}">Aşı uygula</a>
+  </div>
+</div>
+
+<div class="istatistikler">
+  <div class="istat"><div class="istat-sayi">{{ bugunku|length }}</div><div class="istat-ad">Bugünkü randevu</div></div>
+  <div class="istat"><div class="istat-sayi">{{ yaklasan|length }}</div><div class="istat-ad">Yaklaşan randevu</div></div>
+  <div class="istat"><div class="istat-sayi">{{ istat.BuAy or 0 }}</div><div class="istat-ad">Bu ay muayene</div></div>
+  <div class="istat"><div class="istat-sayi">{{ istat.Toplam }}</div><div class="istat-ad">Toplam muayene</div></div>
+</div>
+
+{% if bekleyen %}
+<div class="kart kart-uyari">
+  <h2>Muayenesi girilmemiş geçmiş randevular</h2>
+  <ul class="liste">
+  {% for r in bekleyen %}
+    <li><div><strong>{{ r.Tarih|tarih }} {{ r.Saat|saat }}</strong> — {{ r.HayvanAdi }} ({{ r.SahipAdSoyad }})</div>
+      <a class="btn btn-kucuk btn-ana" href="{{ url_for('muayene', randevu_id=r.RandevuID) }}">Muayene gir</a></li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="kart">
+  <h2>Bugünkü randevular</h2>
+  {% if bugunku %}
+  <table class="tablo">
+    <thead><tr><th>Saat</th><th>Hasta</th><th>Sahip</th><th>Şikâyet</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for r in bugunku %}
+      <tr><td><strong>{{ r.Saat|saat }}</strong></td>
+        <td><a href="{{ url_for('hayvan_detay', hayvan_id=r.HayvanID) }}">{{ tur_ikon(r.TurAdi) }} {{ r.HayvanAdi }}</a></td>
+        <td>{{ r.SahipAdSoyad }}<br><small class="soluk">{{ r.SahipTelefon }}</small></td>
+        <td>{{ r.SahipNotu or '' }}</td><td>{{ durum_rozet(r.Durum) }}</td>
+        <td class="sag"><a class="btn btn-kucuk btn-ana" href="{{ url_for('muayene', randevu_id=r.RandevuID) }}">{{ 'Muayene' if r.Durum == 'Planlandi' else 'Aç' }}</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Bugün için randevu yok.') }}{% endif %}
+</div>
+
+<div class="izgara-2">
+  <div class="kart">
+    <h2>Yaklaşan randevular</h2>
+    {% if yaklasan %}
+    <ul class="liste">
+    {% for r in yaklasan %}
+      <li><div><strong>{{ r.Tarih|tarih }} {{ r.Saat|saat }}</strong> — {{ r.HayvanAdi }}<br>
+        <span class="soluk">{{ r.SahipAdSoyad }} · {{ r.SahipNotu or 'not yok' }}</span></div>
+        <a class="btn btn-kucuk" href="{{ url_for('muayene', randevu_id=r.RandevuID) }}">Aç</a></li>
+    {% endfor %}
+    </ul>
+    {% else %}{{ bos('Yaklaşan randevu yok.') }}{% endif %}
+  </div>
+  <div class="kart">
+    <h2>Aşısı yaklaşan / geciken hastalar</h2>
+    {% if asilar %}
+    <ul class="liste">
+    {% for a in asilar %}
+      <li><div><a href="{{ url_for('hayvan_detay', hayvan_id=a.HayvanID) }}"><strong>{{ a.HayvanAdi }}</strong></a> — {{ a.AsiAdi }}<br>
+        <span class="soluk">{{ a.SahipAdSoyad }} · {{ a.SahipTelefon }}</span></div>{{ asi_rozet(a.KalanGun) }}</li>
+    {% endfor %}
+    </ul>
+    {% else %}{{ bos('Önümüzdeki 30 günde aşısı gelen hasta yok.') }}{% endif %}
+  </div>
+</div>
+
+{% if kritik %}
+<div class="kart kart-uyari">
+  <h2>Kritik stoktaki ilaçlar</h2>
+  <p>{% for i in kritik %}<span class="etiket">{{ i.IlacAdi }}: {{ i.StokMiktari }} {{ i.Birim|lower }}</span> {% endfor %}</p>
+</div>
+{% endif %}
+{% endblock %}

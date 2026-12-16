@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import bos %}
+{% block baslik %}Randevu al{% endblock %}
+{% block icerik %}
+<h1>Randevu al</h1>
+{% if not hayvanlar %}
+  <div class="kart">{{ bos('Randevu alabilmek için önce bir hayvan ekleyin.') }}
+  <p class="orta"><a class="btn btn-ana" href="{{ url_for('hayvan_ekle') }}">Hayvan ekle</a></p></div>
+{% else %}
+<div class="kart dar">
+  <form method="post" class="form" id="randevu-form">
+    {% set sh = (form.get('hayvan')|int) or secili_hayvan %}
+    <label>Hayvan *
+      <select name="hayvan" required>
+        {% for h in hayvanlar %}
+          <option value="{{ h.HayvanID }}" {{ 'selected' if sh == h.HayvanID }}>{{ h.HayvanAdi }} ({{ h.TurAdi }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Veteriner *
+      <select name="veteriner" id="veteriner" required>
+        <option value="">Seçin</option>
+        {% for v in veterinerler %}
+          <option value="{{ v.VeterinerID }}" {{ 'selected' if form.get('veteriner')|int == v.VeterinerID }}>{{ v.Ad }} {{ v.Soyad }} — {{ v.Uzmanlik }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tarih *
+      <input type="date" name="tarih" id="tarih" required min="{{ bugun.isoformat() }}" value="{{ form.get('tarih','') }}">
+    </label>
+    <div>
+      <span class="etiket-baslik">Saat *</span>
+      <input type="hidden" name="saat" id="saat" required>
+      <div id="saatler" class="saatler"><span class="soluk">Veteriner ve tarih seçince müsait saatler burada görünür.</span></div>
+    </div>
+    <label>Şikâyet / not<textarea name="not" rows="3" maxlength="300" placeholder="Örn. iki gündür iştahsız">{{ form.get('not','') }}</textarea></label>
+    <button class="btn btn-ana" id="randevu-gonder" disabled>Randevuyu oluştur</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

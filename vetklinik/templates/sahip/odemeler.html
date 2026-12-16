@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import bos %}
+{% block baslik %}Ödemelerim{% endblock %}
+{% block icerik %}
+<h1>Ödemelerim</h1>
+<div class="kart">
+  <h2>Muayene hesapları</h2>
+  {% if hesaplar %}
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Hayvan</th><th>Veteriner</th><th class="sag">Muayene</th><th class="sag">İlaç</th><th class="sag">Toplam</th><th class="sag">Ödenen</th><th class="sag">Kalan</th></tr></thead>
+    <tbody>
+    {% for h in hesaplar %}
+      <tr>
+        <td>{{ h.Tarih|tarih }}</td><td>{{ h.HayvanAdi }}</td><td>{{ h.VeterinerAdSoyad }}</td>
+        <td class="sag">{{ h.Ucret|tl }}</td><td class="sag">{{ h.IlacToplam|tl }}</td>
+        <td class="sag"><strong>{{ h.GenelToplam|tl }}</strong></td><td class="sag">{{ h.Odenen|tl }}</td>
+        <td class="sag">{% if h.Kalan > 0 %}<span class="rozet rozet-kirmizi">{{ h.Kalan|tl }}</span>{% else %}<span class="rozet rozet-yesil">Ödendi</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="ipucu">Ödemeler klinikte nakit, kredi kartı veya havale ile alınır ve buraya işlenir.</p>
+  {% else %}{{ bos('Henüz muayene kaydınız yok.') }}{% endif %}
+</div>
+<div class="kart">
+  <h2>Yapılan ödemeler</h2>
+  {% if odemeler %}
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Hayvan</th><th>Yöntem</th><th class="sag">Tutar</th></tr></thead>
+    <tbody>
+    {% for o in odemeler %}
+      <tr><td>{{ o.OdemeTarihi|tarih }}</td><td>{{ o.HayvanAdi }}</td><td>{{ 'Kredi kartı' if o.Yontem == 'Kredi Karti' else o.Yontem }}</td><td class="sag">{{ o.Tutar|tl }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Ödeme kaydı yok.') }}{% endif %}
+</div>
+{% endblock %}

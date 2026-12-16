@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block baslik %}Şifre değiştir{% endblock %}
+{% block icerik %}
+<h1>Şifre değiştir</h1>
+<div class="kart dar">
+  <form method="post" class="form">
+    <label>Mevcut şifre<input type="password" name="eski" required></label>
+    <label>Yeni şifre<input type="password" name="yeni" required minlength="6"></label>
+    <label>Yeni şifre (tekrar)<input type="password" name="yeni2" required minlength="6"></label>
+    <button class="btn btn-ana">Kaydet</button>
+  </form>
+</div>
+{% endblock %}

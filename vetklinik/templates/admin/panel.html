@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import asi_rozet, bos %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+{% set aylar = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
+<div class="sayfa-ust"><h1>Klinik raporları</h1><p class="alt">{{ bugun|tarih }}</p></div>
+
+<div class="istatistikler">
+  <div class="istat"><div class="istat-sayi">{{ sayilar.Sahip }}</div><div class="istat-ad">Hayvan sahibi</div></div>
+  <div class="istat"><div class="istat-sayi">{{ sayilar.Hayvan }}</div><div class="istat-ad">Kayıtlı hayvan</div></div>
+  <div class="istat"><div class="istat-sayi">{{ sayilar.Veteriner }}</div><div class="istat-ad">Veteriner</div></div>
+  <div class="istat"><div class="istat-sayi">{{ sayilar.Bekleyen }}</div><div class="istat-ad">Bekleyen randevu</div></div>
+</div>
+
+<div class="izgara-2">
+  <div class="kart">
+    <div class="kart-ust">
+      <h2>Aylık gelir — {{ yil }}</h2>
+      <form method="get" class="satir-ici"><select name="yil" onchange="this.form.submit()">
+        {% for y in range(bugun.year - 2, bugun.year + 1) %}<option {{ 'selected' if y == yil }}>{{ y }}</option>{% endfor %}
+      </select></form>
+    </div>
+    {% if gelir %}
+    <div class="cubuklar">
+      {% for g in gelir %}
+      <div class="cubuk-satir">
+        <span class="cubuk-ad">{{ aylar[g.Ay - 1] }}</span>
+        <span class="cubuk"><span style="width: {{ (g.Gelir / gelir_max * 100)|round(1) }}%"></span></span>
+        <span class="cubuk-deger">{{ g.Gelir|tl }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="ipucu">Toplam: <strong>{{ gelir|sum(attribute='Gelir')|tl }}</strong> · {{ gelir|sum(attribute='OdemeSayisi') }} ödeme (sp_AylikGelir)</p>
+    {% else %}{{ bos('Bu yıl için ödeme yok.') }}{% endif %}
+  </div>
+  <div class="kart">
+    <h2>Veteriner başına muayene</h2>
+    <table class="tablo">
+      <thead><tr><th>Veteriner</th><th>Uzmanlık</th><th class="sag">Muayene</th><th class="sag">Ücret toplamı</th></tr></thead>
+      <tbody>{% for v in vet_istat %}<tr><td>{{ v.Veteriner }}</td><td>{{ v.Uzmanlik }}</td><td class="sag">{{ v.MuayeneSayisi }}</td><td class="sag">{{ v.ToplamUcret|tl }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+
+<div class="izgara-2">
+  <div class="kart">
+    <h2>Aşısı yaklaşan / geciken hayvanlar</h2>
+    {% if asilar %}
+    <table class="tablo">
+      <thead><tr><th>Hayvan</th><th>Aşı</th><th>Sahip</th><th>Tarih</th><th></th></tr></thead>
+      <tbody>{% for a in asilar %}<tr><td><a href="{{ url_for('hayvan_detay', hayvan_id=a.HayvanID) }}">{{ a.HayvanAdi }}</a></td><td>{{ a.AsiAdi }}</td>
+        <td>{{ a.SahipAdSoyad }}<br><small class="soluk">{{ a.SahipTelefon }}</small></td><td>{{ a.SonrakiTarih|tarih }}</td><td>{{ asi_rozet(a.KalanGun) }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}{{ bos('Yok.') }}{% endif %}
+  </div>
+  <div>
+    <div class="kart {{ 'kart-uyari' if kritik }}">
+      <h2>Kritik stok</h2>
+      {% if kritik %}
+      <table class="tablo">
+        <thead><tr><th>İlaç</th><th class="sag">Stok</th><th class="sag">Kritik</th></tr></thead>
+        <tbody>{% for i in kritik %}<tr><td>{{ i.IlacAdi }}</td><td class="sag">{{ i.StokMiktari }} {{ i.Birim|lower }}</td><td class="sag">{{ i.KritikSeviye }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p><a href="{{ url_for('admin_ilaclar') }}">Stok güncelle →</a></p>
+      {% else %}{{ bos('Kritik seviyede ilaç yok.') }}{% endif %}
+    </div>
+    <div class="kart">
+      <h2>Borcu olan sahipler</h2>
+      {% if borclular %}
+      <ul class="liste">{% for b in borclular %}<li><div><strong>{{ b.SahipAdSoyad }}</strong><br><span class="soluk">{{ b.SahipTelefon }}</span></div><span class="rozet rozet-kirmizi">{{ b.Borc|tl }}</span></li>{% endfor %}</ul>
+      <p><a href="{{ url_for('admin_odemeler') }}">Ödeme al →</a></p>
+      {% else %}{{ bos('Açık borç yok.') }}{% endif %}
+    </div>
+    <div class="kart">
+      <h2>En çok reçete edilen ilaçlar</h2>
+      <ul class="liste">{% for i in en_cok %}<li><span>{{ i.IlacAdi }}</span><span class="soluk">{{ i.Sayi }} reçete · {{ i.Miktar }} adet</span></li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

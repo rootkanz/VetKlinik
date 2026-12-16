@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import durum_rozet, bos %}
+{% block baslik %}Randevularım{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust"><h1>Randevularım</h1><a class="btn btn-ana" href="{{ url_for('randevu_al') }}">Yeni randevu</a></div>
+<div class="kart">
+  {% if randevular %}
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Saat</th><th>Hayvan</th><th>Veteriner</th><th>Not</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for r in randevular %}
+      <tr>
+        <td>{{ r.Tarih|tarih }}</td><td>{{ r.Saat|saat }}</td>
+        <td><a href="{{ url_for('hayvan_detay', hayvan_id=r.HayvanID) }}">{{ r.HayvanAdi }}</a></td>
+        <td>{{ r.VeterinerAdSoyad }}<br><small class="soluk">{{ r.Uzmanlik }}</small></td>
+        <td>{{ r.SahipNotu or '' }}</td>
+        <td>{{ durum_rozet(r.Durum) }}</td>
+        <td class="sag">
+          {% if r.Durum == 'Planlandi' and r.Tarih >= bugun %}
+          <form method="post" action="{{ url_for('randevu_iptal', randevu_id=r.RandevuID) }}" data-onay="Randevu iptal edilsin mi?">
+            <button class="btn btn-kucuk btn-cizgi">İptal et</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Henüz randevunuz yok.') }}{% endif %}
+</div>
+{% endblock %}

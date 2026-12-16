@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import durum_rozet, tur_ikon, bos %}
+{% block baslik %}Muayene · {{ r.HayvanAdi }}{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <div>
+    <h1>{{ tur_ikon(r.TurAdi) }} {{ r.HayvanAdi }} — muayene</h1>
+    <p class="alt">{{ r.Tarih|tarih }} {{ r.Saat|saat }} · {{ r.SahipAdSoyad }} ({{ r.SahipTelefon }}) · {{ durum_rozet(r.Durum) }}</p>
+  </div>
+  <div class="butonlar">
+    <a class="btn" href="{{ url_for('hayvan_detay', hayvan_id=r.HayvanID) }}">Hasta kartı</a>
+    <a class="btn" href="{{ url_for('asi_uygula', hayvan=r.HayvanID) }}">Aşı uygula</a>
+  </div>
+</div>
+
+{% if r.SahipNotu %}<div class="kart kart-bilgi"><strong>Sahibin notu:</strong> {{ r.SahipNotu }}</div>{% endif %}
+
+<div class="izgara-2 genis-sol">
+  <div>
+    <div class="kart">
+      <h2>Muayene bilgileri</h2>
+      {% if r.Durum == 'Iptal' %}
+        {{ bos('Bu randevu iptal edilmiş.') }}
+      {% else %}
+      <form method="post" class="form">
+        <label>Şikâyet<textarea name="sikayet" rows="2" maxlength="300">{{ m.Sikayet if m and m.Sikayet else (r.SahipNotu or '') }}</textarea></label>
+        <label>Teşhis<textarea name="teshis" rows="3" maxlength="300">{{ m.Teshis if m and m.Teshis else '' }}</textarea></label>
+        <label>Muayene ücreti (₺)<input name="ucret" type="number" step="0.01" min="0" required value="{{ m.Ucret if m else '400.00' }}"></label>
+        <button class="btn btn-ana">{{ 'Muayeneyi güncelle' if m else 'Muayeneyi kaydet ve tamamla' }}</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="kart">
+      <h2>Reçete</h2>
+      {% if not m %}
+        {{ bos('Reçete yazmak için önce muayene bilgilerini kaydedin.') }}
+      {% else %}
+        {% if recete %}
+        <table class="tablo">
+          <thead><tr><th>İlaç</th><th>Miktar</th><th>Doz</th><th class="sag">Tutar</th><th></th></tr></thead>
+          <tbody>
+          {% for rc in recete %}
+            <tr><td>{{ rc.IlacAdi }}</td><td>{{ rc.Miktar }} {{ rc.Birim|lower }}</td><td>{{ rc.Doz or '' }}</td>
+              <td class="sag">{{ rc.Tutar|tl }}</td>
+              <td class="sag"><form method="post" action="{{ url_for('recete_sil', randevu_id=r.RandevuID, ilac_id=rc.IlacID) }}" data-onay="{{ rc.IlacAdi }} reçeteden çıkarılsın mı?">
+                <button class="btn btn-kucuk btn-cizgi">Çıkar</button></form></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<p class="soluk">Reçetede ilaç yok.</p>{% endif %}
+
+        <form method="post" action="{{ url_for('recete_ekle', randevu_id=r.RandevuID) }}" class="form recete-form">
+          <div class="satir">
+            <label>İlaç
+              <select name="ilac" id="ilac-sec" required>
+                <option value="">Seçin</option>
+                {% for i in ilaclar %}
+                  <option value="{{ i.IlacID }}" data-stok="{{ i.StokMiktari }}" data-birim="{{ i.Birim|lower }}" data-fiyat="{{ i.BirimFiyat }}"
+                    {{ 'disabled' if i.StokMiktari == 0 }}>{{ i.IlacAdi }} (stok {{ i.StokMiktari }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Miktar<input name="miktar" id="ilac-miktar" type="number" min="1" value="1" required></label>
+          </div>
+          <label>Doz / kullanım<input name="doz" maxlength="100" placeholder="Örn. günde 2 kez 1 tablet"></label>
+          <div class="ipucu" id="ilac-bilgi"></div>
+          <button class="btn">Reçeteye ekle</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    {% if hesap %}
+    <div class="kart">
+      <h2>Hesap</h2>
+      <dl class="hesap">
+        <dt>Muayene</dt><dd>{{ hesap.Ucret|tl }}</dd>
+        <dt>İlaçlar</dt><dd>{{ hesap.IlacToplam|tl }}</dd>
+        <dt><strong>Toplam</strong></dt><dd><strong>{{ hesap.GenelToplam|tl }}</strong></dd>
+        <dt>Ödenen</dt><dd>{{ hesap.Odenen|tl }}</dd>
+        <dt>Kalan</dt><dd>{{ hesap.Kalan|tl }}</dd>
+      </dl>
+    </div>
+    {% endif %}
+    <div class="kart">
+      <h2>Önceki muayeneler</h2>
+      {% if gecmis %}
+      <ul class="liste">{% for g in gecmis %}<li><div><strong>{{ g.Tarih|tarih }}</strong> — {{ g.Teshis or '-' }}<br><span class="soluk">{{ g.Veteriner }}</span></div></li>{% endfor %}</ul>
+      {% else %}{{ bos('İlk muayene.') }}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

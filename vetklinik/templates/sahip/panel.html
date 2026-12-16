@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import asi_rozet, tur_ikon, bos %}
+{% block baslik %}Panelim{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <div><h1>Merhaba, {{ ad_soyad.split(' ')[0] }}</h1><p class="alt">{{ bugun|tarih }}</p></div>
+  <div class="butonlar">
+    <a class="btn" href="{{ url_for('hayvan_ekle') }}">+ Hayvan ekle</a>
+    <a class="btn btn-ana" href="{{ url_for('randevu_al') }}">Randevu al</a>
+  </div>
+</div>
+
+<div class="istatistikler">
+  <div class="istat"><div class="istat-sayi">{{ hayvanlar|length }}</div><div class="istat-ad">Hayvan</div></div>
+  <div class="istat"><div class="istat-sayi">{{ randevular|length }}</div><div class="istat-ad">Yaklaşan randevu</div></div>
+  <div class="istat {{ 'istat-uyari' if asilar }}"><div class="istat-sayi">{{ asilar|length }}</div><div class="istat-ad">Yaklaşan / geciken aşı</div></div>
+  <div class="istat {{ 'istat-uyari' if borc > 0 }}"><div class="istat-sayi">{{ borc|tl }}</div><div class="istat-ad">Ödenmemiş tutar</div></div>
+</div>
+
+<h2>Hayvanlarım</h2>
+{% if hayvanlar %}
+<div class="hayvan-izgara">
+  {% for h in hayvanlar %}
+  <a class="hayvan-kart" href="{{ url_for('hayvan_detay', hayvan_id=h.HayvanID) }}">
+    <div class="hayvan-ikon">{{ tur_ikon(h.TurAdi) }}</div>
+    <div class="hayvan-ad">{{ h.HayvanAdi }}</div>
+    <div class="soluk">{{ h.IrkAdi }} · {{ 'Erkek' if h.Cinsiyet == 'E' else 'Dişi' }} · {{ h.DogumTarihi|yas }}</div>
+  </a>
+  {% endfor %}
+  <a class="hayvan-kart hayvan-yeni" href="{{ url_for('hayvan_ekle') }}"><div class="hayvan-ikon">＋</div><div>Yeni hayvan ekle</div></a>
+</div>
+{% else %}
+<div class="kart">{{ bos('Henüz hayvan eklemediniz.') }}<p class="orta"><a class="btn btn-ana" href="{{ url_for('hayvan_ekle') }}">İlk hayvanınızı ekleyin</a></p></div>
+{% endif %}
+
+<div class="izgara-2">
+  <div class="kart">
+    <h2>Yaklaşan randevular</h2>
+    {% if randevular %}
+    <ul class="liste">
+      {% for r in randevular %}
+      <li>
+        <div><strong>{{ r.Tarih|tarih }} {{ r.Saat|saat }}</strong> — {{ r.HayvanAdi }}<br>
+          <span class="soluk">{{ r.VeterinerAdSoyad }} ({{ r.Uzmanlik }})</span></div>
+        <form method="post" action="{{ url_for('randevu_iptal', randevu_id=r.RandevuID) }}" data-onay="Randevu iptal edilsin mi?">
+          <button class="btn btn-kucuk btn-cizgi">İptal</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}{{ bos('Planlanmış randevunuz yok.') }}{% endif %}
+  </div>
+  <div class="kart">
+    <h2>Aşı hatırlatmaları</h2>
+    {% if asilar %}
+    <ul class="liste">
+      {% for a in asilar %}
+      <li><div><strong>{{ a.HayvanAdi }}</strong> — {{ a.AsiAdi }}<br><span class="soluk">{{ a.SonrakiTarih|tarih }}</span></div>
+        {{ asi_rozet(a.KalanGun) }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}{{ bos('Önümüzdeki 30 günde aşısı gelen hayvanınız yok.') }}{% endif %}
+  </div>
+</div>
+{% endblock %}

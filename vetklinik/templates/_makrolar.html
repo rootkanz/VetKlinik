@@ -1,0 +1,19 @@
+{% macro durum_rozet(durum) -%}
+  {% set ad = {'Planlandi':'Planlandı','Tamamlandi':'Tamamlandı','Iptal':'İptal'} %}
+  <span class="rozet rozet-{{ durum|lower }}">{{ ad.get(durum, durum) }}</span>
+{%- endmacro %}
+
+{% macro asi_rozet(kalan) -%}
+  {% if kalan < 0 %}<span class="rozet rozet-kirmizi">{{ -kalan }} gün gecikti</span>
+  {% elif kalan == 0 %}<span class="rozet rozet-kirmizi">Bugün</span>
+  {% elif kalan <= 30 %}<span class="rozet rozet-sari">{{ kalan }} gün kaldı</span>
+  {% else %}<span class="rozet rozet-yesil">{{ kalan }} gün</span>{% endif %}
+{%- endmacro %}
+
+{% macro tur_ikon(tur) -%}
+  {{ {'Kedi':'🐱','Köpek':'🐶','Kuş':'🐦','Tavşan':'🐰'}.get(tur, '🐾') }}
+{%- endmacro %}
+
+{% macro bos(metin) -%}
+  <div class="bos">{{ metin }}</div>
+{%- endmacro %}

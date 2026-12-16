@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block baslik %}Tanımlar{% endblock %}
+{% block icerik %}
+<h1>Tanımlar</h1>
+<div class="izgara-2">
+  <div class="kart">
+    <h2>Türler ve ırklar</h2>
+    <table class="tablo">
+      <thead><tr><th>Tür</th><th>Irklar</th></tr></thead>
+      <tbody>{% for t in turler %}<tr><td><strong>{{ t.TurAdi }}</strong></td><td>{{ t.Irklar or '-' }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <div class="satir ust-bosluk">
+      <form method="post" class="form">
+        <input type="hidden" name="tip" value="tur">
+        <label>Yeni tür<input name="ad" required maxlength="50"></label>
+        <button class="btn">Tür ekle</button>
+      </form>
+      <form method="post" class="form">
+        <input type="hidden" name="tip" value="irk">
+        <label>Tür<select name="tur">{% for t in turler %}<option value="{{ t.TurID }}">{{ t.TurAdi }}</option>{% endfor %}</select></label>
+        <label>Yeni ırk<input name="ad" required maxlength="50"></label>
+        <button class="btn">Irk ekle</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Aşılar</h2>
+    <table class="tablo">
+      <thead><tr><th>Aşı</th><th class="sag">Geçerlilik</th></tr></thead>
+      <tbody>{% for a in asilar %}<tr><td>{{ a.AsiAdi }}</td><td class="sag">{{ a.GecerlilikGun }} gün</td></tr>{% endfor %}</tbody>
+    </table>
+    <form method="post" class="form ust-bosluk">
+      <input type="hidden" name="tip" value="asi">
+      <div class="satir">
+        <label>Yeni aşı<input name="ad" required maxlength="100"></label>
+        <label>Geçerlilik (gün)<input type="number" name="gun" min="1" value="365" required></label>
+      </div>
+      <button class="btn">Aşı ekle</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

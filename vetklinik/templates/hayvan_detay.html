@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import asi_rozet, durum_rozet, tur_ikon, bos %}
+{% block baslik %}{{ h.HayvanAdi }}{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <div>
+    <h1>{{ tur_ikon(h.TurAdi) }} {{ h.HayvanAdi }}</h1>
+    <p class="alt">{{ h.TurAdi }} · {{ h.IrkAdi }} · {{ 'Erkek' if h.Cinsiyet == 'E' else 'Dişi' }} · {{ h.DogumTarihi|yas }}</p>
+  </div>
+  <div class="butonlar">
+    {% if rol == 'Sahip' %}
+      <a class="btn btn-ana" href="{{ url_for('randevu_al', hayvan=h.HayvanID) }}">Randevu al</a>
+      <a class="btn" href="{{ url_for('hayvan_duzenle', hayvan_id=h.HayvanID) }}">Düzenle</a>
+      <form method="post" action="{{ url_for('hayvan_sil', hayvan_id=h.HayvanID) }}" data-onay="{{ h.HayvanAdi }} kaydı silinsin mi?">
+        <button class="btn btn-tehlike">Sil</button>
+      </form>
+    {% elif rol == 'Veteriner' %}
+      <a class="btn btn-ana" href="{{ url_for('asi_uygula', hayvan=h.HayvanID) }}">Aşı uygula</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="izgara-3">
+  <div class="kart bilgi-kart">
+    <h3>Kimlik</h3>
+    <dl>
+      <dt>Doğum tarihi</dt><dd>{{ h.DogumTarihi|tarih or '-' }}</dd>
+      <dt>Çip no</dt><dd>{{ h.ChipNo or '-' }}</dd>
+      <dt>Kayıt no</dt><dd>#{{ h.HayvanID }}</dd>
+    </dl>
+  </div>
+  <div class="kart bilgi-kart">
+    <h3>Sahibi</h3>
+    <dl>
+      <dt>Ad soyad</dt><dd>{{ h.SahipAdSoyad }}</dd>
+      <dt>Telefon</dt><dd>{{ h.SahipTelefon }}</dd>
+    </dl>
+  </div>
+  <div class="kart bilgi-kart">
+    <h3>Aşı takvimi</h3>
+    {% if takvim %}
+      <ul class="sade">
+      {% for a in takvim %}<li><span>{{ a.AsiAdi }}</span> {{ asi_rozet(a.KalanGun) }}</li>{% endfor %}
+      </ul>
+    {% else %}{{ bos('Aşı kaydı yok.') }}{% endif %}
+  </div>
+</div>
+
+{% if randevular %}
+<div class="kart">
+  <h2>Yaklaşan randevular</h2>
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Saat</th><th>Veteriner</th><th>Not</th><th></th></tr></thead>
+    <tbody>
+    {% for r in randevular %}
+      <tr><td>{{ r.Tarih|tarih }}</td><td>{{ r.Saat|saat }}</td><td>{{ r.VeterinerAdSoyad }}</td>
+      <td>{{ r.SahipNotu or '' }}</td>
+      <td class="sag">
+        {% if rol == 'Veteriner' and r.VeterinerID == session.veteriner_id %}
+          <a class="btn btn-kucuk btn-ana" href="{{ url_for('muayene', randevu_id=r.RandevuID) }}">Muayene</a>
+        {% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="kart">
+  <h2>Muayene geçmişi</h2>
+  {% if muayeneler %}
+  <div class="zaman-cizelgesi">
+    {% for m in muayeneler %}
+    <div class="olay">
+      <div class="olay-tarih">{{ m.Tarih|tarih }}<br><small>{{ m.Saat|saat }}</small></div>
+      <div class="olay-govde">
+        <div class="olay-baslik"><strong>{{ m.Teshis or 'Teşhis girilmedi' }}</strong>
+          <span class="soluk">· {{ m.Veteriner }}</span>
+          {% if rol == 'Veteriner' %}<a class="kucuk-link" href="{{ url_for('muayene', randevu_id=m.RandevuID) }}">aç</a>{% endif %}
+        </div>
+        {% if m.Sikayet %}<div class="soluk">Şikâyet: {{ m.Sikayet }}</div>{% endif %}
+        {% if receteler.get(m.MuayeneID) %}
+          <div class="ilac-etiketleri">
+          {% for rc in receteler[m.MuayeneID] %}
+            <span class="etiket" title="{{ rc.Doz or '' }}">💊 {{ rc.IlacAdi }} × {{ rc.Miktar }} {{ rc.Birim|lower }}</span>
+          {% endfor %}
+          </div>
+        {% endif %}
+        <div class="olay-alt">Toplam {{ m.GenelToplam|tl }}
+          {% if m.Kalan > 0 %}<span class="rozet rozet-kirmizi">Kalan {{ m.Kalan|tl }}</span>
+          {% else %}<span class="rozet rozet-yesil">Ödendi</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}{{ bos('Henüz muayene kaydı yok.') }}{% endif %}
+</div>
+
+<div class="kart">
+  <h2>Aşı geçmişi</h2>
+  {% if asilar %}
+  <table class="tablo">
+    <thead><tr><th>Aşı</th><th>Uygulama</th><th>Sonraki</th><th>Durum</th><th>Veteriner</th><th>Not</th></tr></thead>
+    <tbody>
+    {% for a in asilar %}
+      <tr><td>{{ a.AsiAdi }}</td><td>{{ a.UygulamaTarihi|tarih }}</td><td>{{ a.SonrakiTarih|tarih }}</td>
+      <td>{{ asi_rozet(a.KalanGun) }}</td><td>{{ a.Veteriner }}</td><td>{{ a.Notlar or '' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Henüz aşı uygulanmamış.') }}{% endif %}
+</div>
+{% endblock %}

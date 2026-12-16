@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import tur_ikon, bos %}
+{% block baslik %}Hastalar{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <h1>{{ 'Hastalar' if rol == 'Veteriner' else 'Hayvanlar' }}</h1>
+  <form class="arama" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Hayvan, sahip, telefon veya çip no ara">
+    <button class="btn">Ara</button>
+  </form>
+</div>
+<div class="kart">
+  {% if hayvanlar %}
+  <table class="tablo">
+    <thead><tr><th>Hayvan</th><th>Tür / Irk</th><th>Cinsiyet</th><th>Yaş</th><th>Sahip</th><th>Telefon</th><th>Çip</th></tr></thead>
+    <tbody>
+    {% for h in hayvanlar %}
+      <tr class="tiklanir" data-href="{{ url_for('hayvan_detay', hayvan_id=h.HayvanID) }}">
+        <td><a href="{{ url_for('hayvan_detay', hayvan_id=h.HayvanID) }}">{{ tur_ikon(h.TurAdi) }} {{ h.HayvanAdi }}</a></td>
+        <td>{{ h.TurAdi }} / {{ h.IrkAdi }}</td>
+        <td>{{ 'Erkek' if h.Cinsiyet == 'E' else 'Dişi' }}</td>
+        <td>{{ h.DogumTarihi|yas }}</td>
+        <td>{{ h.SahipAdSoyad }}</td><td>{{ h.SahipTelefon }}</td><td>{{ h.ChipNo or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Kayıt bulunamadı.') }}{% endif %}
+</div>
+{% endblock %}

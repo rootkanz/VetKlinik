@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block baslik %}Profilim{% endblock %}
+{% block icerik %}
+<h1>Profilim</h1>
+<div class="kart dar">
+  <form method="post" class="form">
+    <div class="satir">
+      <label>Ad<input name="ad" value="{{ s.Ad }}" required maxlength="50"></label>
+      <label>Soyad<input name="soyad" value="{{ s.Soyad }}" required maxlength="50"></label>
+    </div>
+    <label>Telefon<input name="telefon" value="{{ s.Telefon }}" required maxlength="15" pattern="0[0-9]{10}"></label>
+    <label>E-posta<input value="{{ s.Email or '' }}" disabled></label>
+    <label>Adres<input name="adres" value="{{ s.Adres or '' }}" maxlength="200"></label>
+    <div class="butonlar">
+      <button class="btn btn-ana">Kaydet</button>
+      <a class="btn btn-cizgi" href="{{ url_for('sifre_degistir') }}">Şifre değiştir</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

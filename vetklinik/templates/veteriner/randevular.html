@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import durum_rozet, tur_ikon, bos %}
+{% block baslik %}Randevular{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <h1>Randevularım</h1>
+  <div class="sekmeler">
+    {% for k, ad in [('Planlandi','Planlanan'),('Tamamlandi','Tamamlanan'),('Iptal','İptal'),('hepsi','Tümü')] %}
+      <a href="{{ url_for('veteriner_randevular', durum=k) }}" class="{{ 'aktif' if durum == k }}">{{ ad }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="kart">
+  <input type="search" class="tablo-filtre" data-tablo="randevu-tablo" placeholder="Tabloda ara…">
+  {% if randevular %}
+  <table class="tablo" id="randevu-tablo">
+    <thead><tr><th>Tarih</th><th>Saat</th><th>Hasta</th><th>Sahip</th><th>Not</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for r in randevular %}
+      <tr><td>{{ r.Tarih|tarih }}</td><td>{{ r.Saat|saat }}</td>
+        <td><a href="{{ url_for('hayvan_detay', hayvan_id=r.HayvanID) }}">{{ tur_ikon(r.TurAdi) }} {{ r.HayvanAdi }}</a></td>
+        <td>{{ r.SahipAdSoyad }}</td><td>{{ r.SahipNotu or '' }}</td><td>{{ durum_rozet(r.Durum) }}</td>
+        <td class="sag nowrap">
+          {% if r.Durum != 'Iptal' %}<a class="btn btn-kucuk btn-ana" href="{{ url_for('muayene', randevu_id=r.RandevuID) }}">{{ 'Muayene' if r.Durum == 'Planlandi' else 'Aç' }}</a>{% endif %}
+          {% if r.Durum == 'Planlandi' %}
+          <form method="post" action="{{ url_for('randevu_iptal', randevu_id=r.RandevuID) }}" data-onay="Randevu iptal edilsin mi?" class="satir-ici">
+            <button class="btn btn-kucuk btn-cizgi">İptal</button></form>
+          {% endif %}
+        </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Bu filtrede randevu yok.') }}{% endif %}
+</div>
+{% endblock %}

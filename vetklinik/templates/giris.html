@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block baslik %}Giriş{% endblock %}
+{% block giris_icerik %}
+<div class="giris-kart">
+  <div class="giris-ust">
+    <div class="logo-buyuk">🐾</div>
+    <h1>VetKlinik</h1>
+    <p>Veteriner Klinik Yönetim ve Hasta Takip Sistemi</p>
+  </div>
+  <form method="post" class="form">
+    <label>E-posta
+      <input type="email" name="email" value="{{ email or '' }}" required autofocus>
+    </label>
+    <label>Şifre
+      <input type="password" name="sifre" required>
+    </label>
+    <button class="btn btn-ana btn-genis">Giriş yap</button>
+  </form>
+  <p class="alt-not">Hesabınız yok mu? <a href="{{ url_for('kayit') }}">Hayvan sahibi olarak üye olun</a></p>
+  <details class="demo">
+    <summary>Demo hesaplar (şifre: 123456)</summary>
+    <ul>
+      <li><button type="button" class="link demo-doldur" data-email="ayse.yilmaz@mail.com">ayse.yilmaz@mail.com</button> — sahip</li>
+      <li><button type="button" class="link demo-doldur" data-email="ahmet.korkmaz@vetklinik.com">ahmet.korkmaz@vetklinik.com</button> — veteriner</li>
+      <li><button type="button" class="link demo-doldur" data-email="murat.aksoy@vetklinik.com">murat.aksoy@vetklinik.com</button> — veteriner</li>
+      <li><button type="button" class="link demo-doldur" data-email="admin@vetklinik.com">admin@vetklinik.com</button> — yönetici</li>
+    </ul>
+  </details>
+</div>
+{% endblock %}

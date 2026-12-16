@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block baslik %}{{ 'Hayvanı düzenle' if h else 'Hayvan ekle' }}{% endblock %}
+{% block icerik %}
+<h1>{{ h.HayvanAdi ~ ' — düzenle' if h else 'Yeni hayvan' }}</h1>
+<div class="kart dar">
+  <form method="post" class="form">
+    <label>Adı *<input name="ad" required maxlength="50" value="{{ form.get('ad') or (h.HayvanAdi if h else '') }}"></label>
+    <div class="satir">
+      <label>Tür *
+        <select id="tur" data-irk-hedef="irk" required>
+          <option value="">Seçin</option>
+          {% for t in turler %}
+            <option value="{{ t.TurID }}" {{ 'selected' if h and h.TurID == t.TurID }}>{{ t.TurAdi }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Irk *
+        <select name="irk" id="irk" required data-secili="{{ form.get('irk') or (h.IrkID if h else '') }}">
+          <option value="">Önce tür seçin</option>
+        </select>
+      </label>
+    </div>
+    <div class="satir">
+      <label>Cinsiyet *
+        {% set c = form.get('cinsiyet') or (h.Cinsiyet if h else '') %}
+        <select name="cinsiyet" required>
+          <option value="">Seçin</option>
+          <option value="D" {{ 'selected' if c == 'D' }}>Dişi</option>
+          <option value="E" {{ 'selected' if c == 'E' }}>Erkek</option>
+        </select>
+      </label>
+      <label>Doğum tarihi
+        <input type="date" name="dogum" max="{{ bugun.isoformat() }}"
+               value="{{ form.get('dogum') or (h.DogumTarihi.isoformat() if h and h.DogumTarihi else '') }}">
+      </label>
+    </div>
+    <label>Mikroçip no<input name="chip" maxlength="20" value="{{ form.get('chip') or (h.ChipNo if h and h.ChipNo else '') }}"></label>
+    <div class="butonlar">
+      <button class="btn btn-ana">Kaydet</button>
+      <a class="btn btn-cizgi" href="{{ url_for('hayvan_detay', hayvan_id=h.HayvanID) if h else url_for('sahip_panel') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import bos %}
+{% block baslik %}Ödemeler{% endblock %}
+{% block icerik %}
+<h1>Ödemeler</h1>
+<div class="izgara-2 genis-sol">
+  <div class="kart">
+    <h2>Açık hesaplar</h2>
+    {% if acik %}
+    <table class="tablo">
+      <thead><tr><th>Tarih</th><th>Hayvan</th><th>Sahip</th><th class="sag">Toplam</th><th class="sag">Ödenen</th><th class="sag">Kalan</th><th></th></tr></thead>
+      <tbody>
+      {% for a in acik %}
+        <tr><td>{{ a.Tarih|tarih }}</td><td>{{ a.HayvanAdi }}</td><td>{{ a.SahipAdSoyad }}</td>
+          <td class="sag">{{ a.GenelToplam|tl }}</td><td class="sag">{{ a.Odenen|tl }}</td>
+          <td class="sag"><strong>{{ a.Kalan|tl }}</strong></td>
+          <td class="sag"><button type="button" class="btn btn-kucuk odeme-sec" data-muayene="{{ a.MuayeneID }}" data-kalan="{{ a.Kalan }}">Seç</button></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ bos('Açık hesap yok.') }}{% endif %}
+  </div>
+  <div class="kart">
+    <h2>Ödeme al</h2>
+    {% if acik %}
+    <form method="post" class="form" id="odeme-form">
+      <label>Muayene
+        <select name="muayene" id="odeme-muayene" required>
+          {% for a in acik %}<option value="{{ a.MuayeneID }}" data-kalan="{{ a.Kalan }}" {{ 'selected' if secili == a.MuayeneID }}>#{{ a.MuayeneID }} · {{ a.HayvanAdi }} ({{ a.SahipAdSoyad }}) — kalan {{ a.Kalan|tl }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tutar (₺)<input type="number" step="0.01" min="0.01" name="tutar" id="odeme-tutar" required></label>
+      <div class="satir">
+        <label>Tarih<input type="date" name="tarih" value="{{ bugun.isoformat() }}" required></label>
+        <label>Yöntem<select name="yontem"><option>Nakit</option><option value="Kredi Karti">Kredi kartı</option><option>Havale</option></select></label>
+      </div>
+      <button class="btn btn-ana">Ödemeyi kaydet</button>
+    </form>
+    {% else %}{{ bos('Ödeme alınacak hesap yok.') }}{% endif %}
+  </div>
+</div>
+<div class="kart">
+  <h2>Son ödemeler</h2>
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Muayene</th><th>Hayvan</th><th>Sahip</th><th>Yöntem</th><th class="sag">Tutar</th></tr></thead>
+    <tbody>{% for o in odemeler %}<tr><td>{{ o.OdemeTarihi|tarih }}</td><td>#{{ o.MuayeneID }}</td><td>{{ o.HayvanAdi }}</td><td>{{ o.SahipAdSoyad }}</td>
+      <td>{{ 'Kredi kartı' if o.Yontem == 'Kredi Karti' else o.Yontem }}</td><td class="sag">{{ o.Tutar|tl }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

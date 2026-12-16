@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import bos %}
+{% block baslik %}Aşı uygula{% endblock %}
+{% block icerik %}
+<h1>Aşı uygula</h1>
+<div class="izgara-2 genis-sag">
+  <div class="kart">
+    <form method="post" class="form">
+      <label>Hasta *
+        <select name="hayvan" required class="aranabilir">
+          <option value="">Seçin</option>
+          {% for h in hayvanlar %}
+            <option value="{{ h.HayvanID }}" {{ 'selected' if secili_hayvan == h.HayvanID }}>{{ h.HayvanAdi }} — {{ h.TurAdi }} ({{ h.SahipAdSoyad }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Aşı *
+        <select name="asi" id="asi-sec" required>
+          <option value="">Seçin</option>
+          {% for a in asilar %}<option value="{{ a.AsiID }}" data-gun="{{ a.GecerlilikGun }}">{{ a.AsiAdi }} ({{ a.GecerlilikGun }} gün)</option>{% endfor %}
+        </select>
+      </label>
+      <label>Uygulama tarihi *<input type="date" name="tarih" id="asi-tarih" required value="{{ bugun.isoformat() }}" max="{{ bugun.isoformat() }}"></label>
+      <div class="ipucu" id="sonraki-tarih">Sonraki aşı tarihi, aşının geçerlilik süresine göre otomatik hesaplanır.</div>
+      <label>Not<input name="notlar" maxlength="200" placeholder="Örn. seri no, reaksiyon yok"></label>
+      {% if secili_hayvan %}<input type="hidden" name="geri" value="hayvan">{% endif %}
+      <button class="btn btn-ana">Aşıyı kaydet</button>
+    </form>
+  </div>
+  <div class="kart">
+    <h2>Son uygulanan aşılar</h2>
+    {% if son %}
+    <table class="tablo">
+      <thead><tr><th>Tarih</th><th>Hasta</th><th>Aşı</th><th>Sonraki</th><th>Veteriner</th></tr></thead>
+      <tbody>
+      {% for a in son %}
+        <tr><td>{{ a.UygulamaTarihi|tarih }}</td>
+          <td><a href="{{ url_for('hayvan_detay', hayvan_id=a.HayvanID) }}">{{ a.HayvanAdi }}</a></td>
+          <td>{{ a.AsiAdi }}</td><td>{{ a.SonrakiTarih|tarih }}</td><td>{{ a.Veteriner }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ bos('Kayıt yok.') }}{% endif %}
+  </div>
+</div>
+{% endblock %}

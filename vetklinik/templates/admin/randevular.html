@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_makrolar.html" import durum_rozet, bos %}
+{% block baslik %}Randevular{% endblock %}
+{% block icerik %}
+<div class="sayfa-ust">
+  <h1>Randevular</h1>
+  <form method="get" class="arama">
+    <input type="date" name="tarih" value="{{ tarih.isoformat() if tarih else '' }}">
+    <button class="btn">Filtrele</button>
+    {% if tarih %}<a class="btn btn-cizgi" href="{{ url_for('admin_randevular') }}">Temizle</a>{% endif %}
+  </form>
+</div>
+<div class="kart">
+  <input type="search" class="tablo-filtre" data-tablo="adm-randevu" placeholder="Tabloda ara…">
+  {% if randevular %}
+  <table class="tablo" id="adm-randevu">
+    <thead><tr><th>Tarih</th><th>Saat</th><th>Hayvan</th><th>Sahip</th><th>Veteriner</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for r in randevular %}
+      <tr><td>{{ r.Tarih|tarih }}</td><td>{{ r.Saat|saat }}</td>
+        <td><a href="{{ url_for('hayvan_detay', hayvan_id=r.HayvanID) }}">{{ r.HayvanAdi }}</a></td>
+        <td>{{ r.SahipAdSoyad }}</td><td>{{ r.VeterinerAdSoyad }}</td><td>{{ durum_rozet(r.Durum) }}</td>
+        <td class="sag">
+          {% if r.Durum == 'Planlandi' %}
+          <form method="post" action="{{ url_for('randevu_iptal', randevu_id=r.RandevuID) }}" data-onay="Randevu iptal edilsin mi?" class="satir-ici">
+            <button class="btn btn-kucuk btn-cizgi">İptal</button></form>
+          {% elif r.MuayeneID %}<a class="btn btn-kucuk" href="{{ url_for('admin_odemeler', muayene=r.MuayeneID) }}">Ödeme</a>{% endif %}
+        </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ bos('Randevu bulunamadı.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block baslik %}Veterinerler{% endblock %}
+{% block icerik %}
+<h1>Veterinerler</h1>
+<div class="izgara-2 genis-sol">
+  <div class="kart">
+    <table class="tablo">
+      <thead><tr><th>Ad soyad</th><th>Uzmanlık</th><th>Telefon</th><th>Giriş e-postası</th><th class="sag">Bekleyen</th><th>Hesap</th></tr></thead>
+      <tbody>
+      {% for v in vetler %}
+        <tr><td>{{ v.Ad }} {{ v.Soyad }}</td><td>{{ v.Uzmanlik }}</td><td>{{ v.Telefon or '-' }}</td><td>{{ v.Email or '-' }}</td>
+          <td class="sag">{{ v.Bekleyen }}</td>
+          <td>{% if v.KullaniciID %}
+            <form method="post" action="{{ url_for('kullanici_durum', kid=v.KullaniciID) }}" class="satir-ici">
+              <button class="btn btn-kucuk {{ 'btn-cizgi' if v.Aktif else 'btn-tehlike' }}">{{ 'Aktif' if v.Aktif else 'Pasif' }}</button></form>
+          {% else %}-{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="ipucu">Pasif yapılan hesap sisteme giriş yapamaz; geçmiş kayıtlar korunur.</p>
+  </div>
+  <div class="kart">
+    <h2>Yeni veteriner</h2>
+    <form method="post" class="form">
+      <div class="satir"><label>Ad<input name="ad" required maxlength="50"></label><label>Soyad<input name="soyad" required maxlength="50"></label></div>
+      <label>Uzmanlık<input name="uzmanlik" required maxlength="50" list="uzmanliklar"></label>
+      <datalist id="uzmanliklar"><option>Dahiliye</option><option>Cerrahi</option><option>Dermatoloji</option><option>Egzotik Hayvanlar</option><option>Ortopedi</option></datalist>
+      <label>Telefon<input name="telefon" maxlength="15"></label>
+      <label>Giriş e-postası<input type="email" name="email" required maxlength="100"></label>
+      <label>Geçici şifre<input type="password" name="sifre" required minlength="6"></label>
+      <button class="btn btn-ana">Ekle</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
